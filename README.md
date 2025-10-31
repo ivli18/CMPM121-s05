@@ -1,40 +1,48 @@
 # Section 5 – Refactoring Code Smells in Practice
 
-This activity is designed to help you practice identifying code smells and applying refactoring patterns to a real codebase in CMPM 121, Game Development Patterns.
+# CMPM 121 – S05: Refactoring with Patterns
 
-## Assignment Instructions
+## Code Smells Identified
 
-For this assignment, your task is to **analyze and improve the code in `src/main.ts`**:
+1. **Poorly Named Variables and Constants**
+   - Single-letter names like `c`, `a`, `b`, and `h` made the code hard to read and understand.
+   - No indication of intent or role in the system.
 
-1. **Identify code smells**: Review the code and look for patterns that may cause maintenance issues, reduce readability, or introduce potential bugs.
-2. **Refactor**: Apply **refactoring patterns** as described in Fowler’s _Refactoring_ book to improve the code.
-3. **Document your work**: Once you have completed your refactoring:
-   - Rewrite this README.md
-   - List the **code smells** you identified
-   - Describe the **refactoring patterns** you applied and how they improved the code
+2. **Duplicated Code**
+   - The same DOM update logic (updating counter display, document title, and background color) was repeated in all three event listeners.
+   - Violates the DRY (Don't Repeat Yourself) principle.
 
-## Getting Started
+3. **Magic Strings**
+   - Button IDs like `"dec"` and `"reset"` were used directly in multiple places, increasing risk of typos and making maintenance harder.
 
-With Codespaces (or another environment supporting devcontainers):
+4. **Long Method (Setup Function Responsibility Overload)**
+   - The `setup()` function handled DOM creation, element selection, null checks, and event binding — too many responsibilities for one function.
 
-1. Run `deno task dev` to start the development server
+---
 
-Without Codespaces (local VS Code):
+## Refactoring Patterns Applied
 
-1. Install the [Deno](https://docs.deno.com/runtime/getting_started/installation/) runtime.
-2. Install the Deno VS Code extension (must be done only after installing Deno runtime).
-3. Run `./setup-hooks.sh` to enable pre-commit quality checks
-4. Run `deno task dev` to start the development server
+1. **Rename Variable / Rename Constant**
+   - Improved clarity by renaming:
+     - `c` → `count`
+     - `a`, `b`, `h` → `INCREMENT_BUTTON_ID`, `COUNTER_DISPLAY_ID`, `TITLE`
 
-The setup script configures Git hooks to automatically run formatting, linting, and type checking before commits.
+2. **Extract Function**
+   - Created `updateUI()` to encapsulate repeated DOM and document state updates.
+   - Centralized rendering logic, making future enhancements (e.g., adding sounds or animations) easier.
 
-## Deployment
+3. **Introduce Constants for IDs**
+   - Gave meaningful names to DOM element IDs for consistency and maintainability.
+   - (Note: For full consistency, `"dec"` and `"reset"` could also be named constants.)
 
-This project is configured for automatic deployment to GitHub Pages using GitHub Actions.
+4. **Scope Encapsulation**
+   - Defined `updateUI()` inside `setup()` to limit its visibility — a lightweight form of **information hiding**.
+   - Helps prevent unintended external dependencies.
 
-### Setup GitHub Pages Deployment
+---
 
-1. Go to your repository's Settings → Pages
-2. Under "Source", select "GitHub Actions"
-3. The workflow will automatically deploy on pushes to the `main` branch
-4. Your site will be published at `https://<your-github-username>.github.io/<repository-name>/`
+## Outcome
+
+- Behavior remains identical: counter increments, decrements, resets, and toggles background color.
+- Code is now more readable, maintainable, and aligned with SOLID and DRY principles.
+- Lays groundwork for more advanced patterns (e.g., observable state) useful in puzzle game logic.
