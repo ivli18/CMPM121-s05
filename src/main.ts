@@ -1,59 +1,81 @@
-let count = 0;
-
+const DECREMENT_BUTTON_ID = "dec";
+const RESET_BUTTON_ID = "reset";
 const COUNTER_DISPLAY_ID = "counter";
-const INCREMENT_BUTTON_ID = "increment";
-const TITLE = "CMPM 121 Project";
+const PAGE_TITLE = "CMPM 121 Project";
+let counter = 0;
 
-function setup() {
-  // Create the HTML for the counter
-  document.body.innerHTML = `
-    <h1>${TITLE}</h1>
-    <p>Counter: <span id="${COUNTER_DISPLAY_ID}">0</span></p>
-    <button id="${INCREMENT_BUTTON_ID}">Click Me!</button>
-    <button id="dec">Decrement</button>
-    <button id="reset">Reset</button>
-  `;
+function createHeading(): HTMLElement {
+  const h1 = document.createElement("h1");
+  h1.textContent = PAGE_TITLE;
+  return h1;
+}
 
-  // Get the button elements from the document
-  const incrementButton = document.getElementById(INCREMENT_BUTTON_ID);
-  const decrementButton = document.getElementById("dec");
-  const resetButton = document.getElementById("reset");
+function createCounterDisplay(): HTMLElement {
+  const p = document.createElement("p");
+  p.textContent = "Counter: ";
+  const span = document.createElement("span");
+  span.id = COUNTER_DISPLAY_ID;
+  span.textContent = "0";
+  p.appendChild(span);
+  return p;
+}
+
+function createButton(id: string, label: string): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.id = id;
+  button.textContent = label;
+  return button;
+}
+
+function createUI(): void {
+  document.body.append(
+    createHeading(),
+    createCounterDisplay(),
+    createButton("increment", "Click Me!"),
+    createButton(DECREMENT_BUTTON_ID, "Decrement"),
+    createButton(RESET_BUTTON_ID, "Reset"),
+  );
+}
+
+function updateUI(): void {
   const counterDisplay = document.getElementById(COUNTER_DISPLAY_ID)!;
+  counterDisplay.textContent = counter.toString();
+  document.title = `Clicked ${counter}`;
+  document.body.style.backgroundColor = counter % 2 === 0
+    ? "lightblue"
+    : "pink";
+}
 
-  // Check if any element is missing, then exit the function
-  if (!incrementButton || !decrementButton || !resetButton || !counterDisplay) {
-    return;
-  }
+function bindEvents(): void {
+  const incrementButton = document.getElementById("increment")!;
+  const decrementButton = document.getElementById(DECREMENT_BUTTON_ID)!;
+  const resetButton = document.getElementById(RESET_BUTTON_ID)!;
 
-  // Update the UI (counter display, title, background)
-  function updateUI() {
-    counterDisplay.innerHTML = `${count}`;
-    document.title = "Clicked " + count;
-    document.body.style.backgroundColor = count % 2 ? "pink" : "lightblue";
-  }
-
-  // Add click event to the increment button
   incrementButton.addEventListener("click", () => {
-    count++;
+    counter++;
     updateUI();
   });
 
-  // Add click event to the decrement button
   decrementButton.addEventListener("click", () => {
-    count--;
+    counter--;
     updateUI();
   });
 
-  // Add click event to the reset button
   resetButton.addEventListener("click", () => {
-    count = 0;
+    counter = 0;
     updateUI();
   });
 }
 
-function start() {
-  // Call setup to initialize the UI
+function setup(): void {
+  createUI();
+  updateUI(); // Initialize UI state
+  bindEvents();
+}
+
+function start(): void {
   setup();
 }
-// Start the counter app
+
+// Entry point
 start();
